@@ -64,3 +64,5 @@ migrate_working_dir/
 
 # Web related
 **/web/.dart_tool/
+.mcp.json
+.mcp.json

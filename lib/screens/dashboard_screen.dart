@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../services/api_service.dart';
 import '../providers/theme_provider.dart';
 import '../models/application.dart';
+import '../widgets/error_dialog.dart';
 import 'application_detail_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -72,25 +73,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.error_outline, size: 64, color: Colors.red),
-            const SizedBox(height: 16),
-            Text(
-              'Error: $_error',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.red),
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton.icon(
-              onPressed: _fetchDashboardData,
-              icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
-            ),
-          ],
-        ),
+      final isNetworkError = _error!.contains('internet') ||
+                            _error!.contains('network') ||
+                            _error!.contains('connection') ||
+                            _error!.contains('connect');
+
+      if (isNetworkError) {
+        return ErrorStateWidget.network(
+          onRetry: _fetchDashboardData,
+        );
+      }
+
+      return ErrorStateWidget(
+        message: 'Error Loading Dashboard',
+        subtitle: _error!,
+        icon: Icons.error_outline,
+        onRetry: _fetchDashboardData,
       );
     }
 
