@@ -66,3 +66,4 @@ migrate_working_dir/
 **/web/.dart_tool/
 .mcp.json
 .mcp.json
+*.backup
