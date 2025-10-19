@@ -28,6 +28,9 @@ dependencies:
   # Pull to refresh
   pull_to_refresh: ^2.0.0
 
+  # Network connectivity checking
+  connectivity_plus: ^5.0.0
+
   # Optional packages (disabled for compatibility - can be added later)
   # sqflite: ^2.3.0
   # path_provider: ^2.1.1
