@@ -8,22 +8,22 @@ class ConnectivityService {
   ConnectivityService._internal();
 
   final Connectivity _connectivity = Connectivity();
-  StreamSubscription<List<ConnectivityResult>>? _subscription;
-  List<ConnectivityResult> _currentStatus = [ConnectivityResult.none];
+  StreamSubscription<ConnectivityResult>? _subscription;
+  ConnectivityResult _currentStatus = ConnectivityResult.none;
   final _controller = StreamController<bool>.broadcast();
 
   /// Stream of connectivity status (true = connected, false = disconnected)
   Stream<bool> get onConnectivityChanged => _controller.stream;
 
   /// Get current connectivity status
-  List<ConnectivityResult> get currentStatus => _currentStatus;
+  ConnectivityResult get currentStatus => _currentStatus;
 
   /// Check if device is currently connected to internet
   Future<bool> get isConnected async {
     try {
       final result = await _connectivity.checkConnectivity();
       _currentStatus = result;
-      return !result.contains(ConnectivityResult.none);
+      return result != ConnectivityResult.none;
     } catch (e) {
       return false;
     }
@@ -31,13 +31,13 @@ class ConnectivityService {
 
   /// Get a user-friendly connectivity status message
   String getConnectivityMessage() {
-    if (_currentStatus.contains(ConnectivityResult.none)) {
+    if (_currentStatus == ConnectivityResult.none) {
       return 'No internet connection';
-    } else if (_currentStatus.contains(ConnectivityResult.mobile)) {
+    } else if (_currentStatus == ConnectivityResult.mobile) {
       return 'Connected via mobile data';
-    } else if (_currentStatus.contains(ConnectivityResult.wifi)) {
+    } else if (_currentStatus == ConnectivityResult.wifi) {
       return 'Connected via WiFi';
-    } else if (_currentStatus.contains(ConnectivityResult.ethernet)) {
+    } else if (_currentStatus == ConnectivityResult.ethernet) {
       return 'Connected via Ethernet';
     } else {
       return 'Connected';
@@ -48,7 +48,7 @@ class ConnectivityService {
   void startMonitoring() {
     _subscription = _connectivity.onConnectivityChanged.listen((result) {
       _currentStatus = result;
-      final isConnected = !result.contains(ConnectivityResult.none);
+      final isConnected = result != ConnectivityResult.none;
       _controller.add(isConnected);
     });
   }
