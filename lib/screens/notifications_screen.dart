@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/notification_provider.dart';
 import '../widgets/notification_card.dart';
+import '../widgets/error_dialog.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({super.key});
@@ -236,25 +237,23 @@ class _NotificationsScreenState extends State<NotificationsScreen>
 
         // Error state
         if (provider.error != null) {
-          return Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.error_outline, size: 64, color: Colors.red),
-                const SizedBox(height: 16),
-                Text(
-                  'Error: ${provider.error}',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: Colors.red),
-                ),
-                const SizedBox(height: 16),
-                ElevatedButton.icon(
-                  onPressed: _refreshAll,
-                  icon: const Icon(Icons.refresh),
-                  label: const Text('Retry'),
-                ),
-              ],
-            ),
+          final error = provider.error!;
+          final isNetworkError = error.contains('internet') ||
+                                error.contains('network') ||
+                                error.contains('connection') ||
+                                error.contains('connect');
+
+          if (isNetworkError) {
+            return ErrorStateWidget.network(
+              onRetry: _refreshAll,
+            );
+          }
+
+          return ErrorStateWidget(
+            message: 'Error Loading Notifications',
+            subtitle: error,
+            icon: Icons.error_outline,
+            onRetry: _refreshAll,
           );
         }
 

@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
 import '../models/application.dart';
 import '../models/notification.dart';
+import 'connectivity_service.dart';
 
 class ApiService {
   // IMPORTANT: Update this to match your Flask backend IP address
@@ -13,9 +16,20 @@ class ApiService {
   static final _client = http.Client();
   static const Duration _timeout = Duration(seconds: 30);
 
+  // Connectivity service
+  static final _connectivityService = ConnectivityService();
+
   // Response caching
   static final Map<String, _CacheEntry> _cache = {};
   static const Duration _defaultCacheDuration = Duration(minutes: 5);
+
+  // Check internet connectivity before making requests
+  static Future<void> _checkConnectivity() async {
+    final isConnected = await _connectivityService.isConnected;
+    if (!isConnected) {
+      throw NoInternetException();
+    }
+  }
 
   // Clear cache (call on app pause/low memory)
   static void clearCache() {
@@ -84,6 +98,7 @@ class ApiService {
 
   /// Get all applications with optional status filter
   static Future<List<Application>> getApplications({String? status}) async {
+    await _checkConnectivity();
     final cacheKey = 'applications_${status ?? 'all'}';
 
     return _cachedRequest<List<Application>>(
@@ -108,6 +123,7 @@ class ApiService {
 
   /// Get single application by ID
   static Future<Application> getApplication(int id) async {
+    await _checkConnectivity();
     try {
       final response = await _client
           .get(Uri.parse('$baseUrl/applications/$id'))
@@ -122,6 +138,7 @@ class ApiService {
 
   /// Create new application
   static Future<int> createApplication(Application application) async {
+    await _checkConnectivity();
     try {
       final response = await _client
           .post(
@@ -145,6 +162,7 @@ class ApiService {
 
   /// Update existing application
   static Future<void> updateApplication(int id, Application application) async {
+    await _checkConnectivity();
     try {
       final response = await _client
           .put(
@@ -166,6 +184,7 @@ class ApiService {
 
   /// Delete application
   static Future<void> deleteApplication(int id) async {
+    await _checkConnectivity();
     try {
       final response = await _client
           .delete(Uri.parse('$baseUrl/applications/$id'))
@@ -186,6 +205,7 @@ class ApiService {
     int id,
     String newStatus,
   ) async {
+    await _checkConnectivity();
     try {
       final response = await _client
           .put(
@@ -212,6 +232,7 @@ class ApiService {
     String tab = 'upcoming',
     int? days,
   }) async {
+    await _checkConnectivity();
     try {
       final queryParams = <String, String>{'tab': tab};
       if (days != null) {
@@ -293,6 +314,7 @@ class ApiService {
 
   /// Get notification counts for all tabs
   static Future<NotificationCounts> getNotificationCounts() async {
+    await _checkConnectivity();
     try {
       final response = await _client
           .get(Uri.parse('$baseUrl/notifications/counts'))
@@ -311,6 +333,7 @@ class ApiService {
 
   /// Get dashboard statistics
   static Future<Map<String, dynamic>> getDashboardStats() async {
+    await _checkConnectivity();
     return _cachedRequest<Map<String, dynamic>>(
       'dashboard_stats',
       () async {
@@ -394,12 +417,22 @@ class ApiService {
   // ========================================================================
 
   static Exception _handleError(dynamic error) {
-    if (error is ApiException) {
+    if (error is NoInternetException) {
       return error;
+    } else if (error is ApiException) {
+      return error;
+    } else if (error is SocketException) {
+      return NoInternetException(
+        message: 'Unable to connect to server. Please check your internet connection.',
+      );
     } else if (error is http.ClientException) {
+      return NoInternetException(
+        message: 'Network error. Please check your internet connection and try again.',
+      );
+    } else if (error is TimeoutException) {
       return ApiException(
         statusCode: 0,
-        message: 'Network error: Cannot connect to server',
+        message: 'Request timed out. Please check your connection and try again.',
       );
     } else {
       return ApiException(
@@ -433,6 +466,18 @@ class ApiException implements Exception {
   final String message;
 
   ApiException({required this.statusCode, required this.message});
+
+  @override
+  String toString() => message;
+}
+
+// Custom exception for no internet connectivity
+class NoInternetException implements Exception {
+  final String message;
+
+  NoInternetException({
+    this.message = 'No internet connection. Please check your network settings and try again.',
+  });
 
   @override
   String toString() => message;

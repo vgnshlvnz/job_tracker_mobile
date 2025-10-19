@@ -5,6 +5,8 @@ import '../models/application.dart';
 import '../providers/application_provider.dart';
 import '../providers/theme_provider.dart';
 import '../widgets/application_card.dart';
+import '../widgets/error_dialog.dart';
+import '../services/api_service.dart';
 import 'application_detail_screen.dart';
 import 'application_form_screen.dart';
 
@@ -99,12 +101,24 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
         const SnackBar(content: Text('Application deleted')),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error: ${provider.error}'),
-          backgroundColor: Colors.red,
-        ),
-      );
+      final error = provider.error ?? 'Unknown error';
+      final isNetworkError = error.contains('internet') ||
+                            error.contains('network') ||
+                            error.contains('connection') ||
+                            error.contains('connect');
+
+      if (isNetworkError) {
+        ErrorDialogHelper.showNetworkErrorSnackBar(
+          context,
+          onRetry: () => _deleteApplication(id),
+        );
+      } else {
+        ErrorDialogHelper.showErrorSnackBar(
+          context,
+          message: error,
+          onRetry: () => _deleteApplication(id),
+        );
+      }
     }
   }
 
@@ -315,39 +329,31 @@ class _ApplicationsScreenState extends State<ApplicationsScreen> {
   }
 
   Widget _buildErrorState(String error) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline,
-              size: 100,
-              color: Colors.red[300],
-            ),
-            const SizedBox(height: 16),
-            Text(
-              'Error Loading Applications',
-              style: Theme.of(context).textTheme.titleLarge,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              error,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey[600]),
-            ),
-            const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: () {
-                context.read<ApplicationProvider>().fetchApplications();
-              },
-              icon: const Icon(Icons.refresh),
-              label: const Text('Retry'),
-            ),
-          ],
-        ),
-      ),
+    // Check if it's a network error
+    final isNetworkError = error.contains('internet') ||
+                          error.contains('network') ||
+                          error.contains('connection') ||
+                          error.contains('connect');
+
+    if (isNetworkError) {
+      return ErrorStateWidget.network(
+        onRetry: () {
+          context.read<ApplicationProvider>().fetchApplications(
+            status: _selectedStatusFilter,
+          );
+        },
+      );
+    }
+
+    return ErrorStateWidget(
+      message: 'Error Loading Applications',
+      subtitle: error,
+      icon: Icons.error_outline,
+      onRetry: () {
+        context.read<ApplicationProvider>().fetchApplications(
+          status: _selectedStatusFilter,
+        );
+      },
     );
   }
 }
