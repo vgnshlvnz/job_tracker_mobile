@@ -3,13 +3,11 @@ import 'package:provider/provider.dart';
 import 'providers/theme_provider.dart';
 import 'providers/application_provider.dart';
 import 'providers/notification_provider.dart';
-import 'providers/user_provider.dart';
 import 'providers/cv_provider.dart';
 import 'screens/home_screen.dart';
 import 'screens/applications_screen.dart';
 import 'screens/notifications_screen.dart';
 import 'screens/dashboard_screen.dart';
-import 'screens/login_screen.dart';
 
 void main() {
   runApp(const JobTrackerApp());
@@ -22,9 +20,6 @@ class JobTrackerApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        // User provider for authentication
-        ChangeNotifierProvider(create: (_) => UserProvider()),
-
         // Theme provider for dark mode
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
 
@@ -37,10 +32,10 @@ class JobTrackerApp extends StatelessWidget {
         // CV tracking provider for state management
         ChangeNotifierProvider(create: (_) => CVProvider()),
       ],
-      child: Consumer2<ThemeProvider, UserProvider>(
-        builder: (context, themeProvider, userProvider, _) {
-          // Show loading screen while theme or user is loading
-          if (themeProvider.isLoading || userProvider.isLoading) {
+      child: Consumer<ThemeProvider>(
+        builder: (context, themeProvider, _) {
+          // Show loading screen while theme is loading
+          if (themeProvider.isLoading) {
             return const MaterialApp(
               home: Scaffold(
                 body: Center(
@@ -59,8 +54,8 @@ class JobTrackerApp extends StatelessWidget {
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
 
-            // Show login screen if not logged in, otherwise show home screen
-            home: userProvider.isLoggedIn ? const HomeScreen() : const LoginScreen(),
+            // Show home screen
+            home: const HomeScreen(),
 
             // Routes
             routes: {

@@ -10,7 +10,7 @@ class ApiService {
   // IMPORTANT: Update this to match your Flask backend IP address
   // For emulator: use 10.0.2.2
   // For physical device on same network: use your computer's local IP
-  static const String baseUrl = 'http://192.168.88.253:5000/api';
+  static const String baseUrl = 'http://10.0.2.2:5000/api';
 
   // HTTP client with timeout
   static final _client = http.Client();
