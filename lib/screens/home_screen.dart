@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/notification_provider.dart';
+import '../providers/user_provider.dart';
 import 'applications_screen.dart';
 import 'notifications_screen.dart';
 import 'dashboard_screen.dart';
+import 'profile_screen.dart';
+import 'cv_tracking_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,6 +22,7 @@ class _HomeScreenState extends State<HomeScreen> {
     DashboardScreen(),
     ApplicationsScreen(),
     NotificationsScreen(),
+    CVTrackingScreen(),
   ];
 
   @override
@@ -33,6 +37,42 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('Job Tracker'),
+        actions: [
+          // Profile button
+          Consumer<UserProvider>(
+            builder: (context, userProvider, _) {
+              final user = userProvider.user;
+              return IconButton(
+                icon: CircleAvatar(
+                  radius: 16,
+                  backgroundColor: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+                  child: Text(
+                    user?.username.isNotEmpty == true
+                        ? user!.username[0].toUpperCase()
+                        : '?',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const ProfileScreen(),
+                    ),
+                  );
+                },
+                tooltip: 'Profile',
+              );
+            },
+          ),
+        ],
+      ),
       body: IndexedStack(
         index: _currentIndex,
         children: _screens,
@@ -70,6 +110,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: const Icon(Icons.notifications),
                 ),
                 label: 'Notifications',
+              ),
+              const NavigationDestination(
+                icon: Icon(Icons.description_outlined),
+                selectedIcon: Icon(Icons.description),
+                label: 'CV Tracker',
               ),
             ],
           );
