@@ -27,9 +27,8 @@ class CVProvider with ChangeNotifier {
             .map((json) => CVRecord.fromJson(json as Map<String, dynamic>))
             .toList();
       } else {
-        // Add sample data for demonstration
-        _cvRecords = _getSampleData();
-        await _saveCVRecords();
+        // No sample data - start with empty list
+        _cvRecords = [];
       }
     } catch (e) {
       debugPrint('Error loading CV records: $e');
@@ -116,91 +115,4 @@ class CVProvider with ChangeNotifier {
     return _cvRecords.where((r) => r.isModified && !r.isSent).toList();
   }
 
-  /// Get sample data for demonstration
-  List<CVRecord> _getSampleData() {
-    return [
-      CVRecord(
-        id: '1',
-        platform: JobPlatform.foundit,
-        applicationName: 'Senior Flutter Developer at Grab Holdings',
-        isModified: true,
-        isSent: true,
-        modifiedDate: DateTime.now().subtract(const Duration(days: 8)),
-        sentDate: DateTime.now().subtract(const Duration(days: 5)),
-        nextFollowUp: 'Follow up on Dec 28 if no response received',
-        notes: 'Emphasized 5+ years mobile development, highlighted GrabPay integration projects, added Flutter & Dart certifications',
-      ),
-      CVRecord(
-        id: '2',
-        platform: JobPlatform.jobstreet,
-        applicationName: 'Mobile Application Developer at Petronas Digital',
-        isModified: true,
-        isSent: false,
-        modifiedDate: DateTime.now().subtract(const Duration(days: 2)),
-        nextFollowUp: 'Complete modifications and submit by Dec 25',
-        notes: 'Adding oil & gas domain knowledge section, highlighting IoT sensor integration experience from previous role',
-      ),
-      CVRecord(
-        id: '3',
-        platform: JobPlatform.linkedin,
-        applicationName: 'Full Stack Developer (React/Node.js) at Shopee Malaysia',
-        isModified: false,
-        isSent: false,
-        nextFollowUp: 'Tailor CV for e-commerce focus, add microservices architecture examples',
-        notes: 'Need to emphasize backend Node.js experience, add AWS deployment projects, include payment gateway integration work',
-      ),
-      CVRecord(
-        id: '4',
-        platform: JobPlatform.foundit,
-        applicationName: 'Tech Lead (Mobile) at Maybank',
-        isModified: true,
-        isSent: true,
-        modifiedDate: DateTime.now().subtract(const Duration(days: 12)),
-        sentDate: DateTime.now().subtract(const Duration(days: 9)),
-        nextFollowUp: 'Expected response by Jan 5 - follow up if not contacted',
-        notes: 'Highlighted team leadership (8 developers), emphasized fintech security practices, added MAE app architecture achievements',
-      ),
-      CVRecord(
-        id: '5',
-        platform: JobPlatform.jobstreet,
-        applicationName: 'Software Engineer (Flutter) at AirAsia Digital',
-        isModified: true,
-        isSent: true,
-        modifiedDate: DateTime.now().subtract(const Duration(days: 3)),
-        sentDate: DateTime.now().subtract(const Duration(days: 1)),
-        nextFollowUp: 'Submitted Dec 22 - monitor for HR contact within 2 weeks',
-        notes: 'Customized for travel tech industry, emphasized real-time booking systems, added offline-first app architecture experience',
-      ),
-      CVRecord(
-        id: '6',
-        platform: JobPlatform.linkedin,
-        applicationName: 'Senior Mobile Engineer at Carsome',
-        isModified: true,
-        isSent: true,
-        modifiedDate: DateTime.now().subtract(const Duration(days: 6)),
-        sentDate: DateTime.now().subtract(const Duration(days: 4)),
-        nextFollowUp: 'Applied Dec 19 - recruiter typically responds in 5-7 days',
-        notes: 'Added automotive tech keywords, highlighted image processing & ML integration for car inspection features',
-      ),
-      CVRecord(
-        id: '7',
-        platform: JobPlatform.foundit,
-        applicationName: 'Flutter Developer at Axiata Digital Labs',
-        isModified: true,
-        isSent: false,
-        modifiedDate: DateTime.now().subtract(const Duration(hours: 6)),
-        nextFollowUp: 'Final review tonight, submit tomorrow morning Dec 24',
-        notes: 'Tailoring for telco domain - adding analytics dashboard experience, BLE integration for IoT devices',
-      ),
-      CVRecord(
-        id: '8',
-        platform: JobPlatform.jobstreet,
-        applicationName: 'Mobile Developer (iOS/Android) at CIMB Bank',
-        isModified: false,
-        isSent: false,
-        nextFollowUp: 'Research CIMB Clicks app features, modify CV to match their tech stack (Swift/Kotlin)',
-        notes: 'Requires native development emphasis - currently focused on Flutter, need to highlight native iOS/Android experience',
-      ),
-    ];
-  }
 }
