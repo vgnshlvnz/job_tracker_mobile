@@ -30,6 +30,7 @@ dependencies:
 
   # Network connectivity checking
   connectivity_plus: ^5.0.0
+  file_picker: ^10.3.3
 
   # Optional packages (disabled for compatibility - can be added later)
   # sqflite: ^2.3.0

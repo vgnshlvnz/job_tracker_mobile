@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/cv_record.dart';
 import '../providers/cv_provider.dart';
+import 'cv_upload_screen.dart';
 
 class CVTrackingScreen extends StatefulWidget {
   const CVTrackingScreen({super.key});
@@ -20,6 +21,18 @@ class _CVTrackingScreenState extends State<CVTrackingScreen> {
       appBar: AppBar(
         title: const Text('CV Tracking'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.cloud_upload),
+            tooltip: 'Upload CV',
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const CVUploadScreen(),
+                ),
+              );
+            },
+          ),
           PopupMenuButton<String>(
             icon: const Icon(Icons.filter_list),
             onSelected: (value) {
